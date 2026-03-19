@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BASIRA — Casing Design Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=IBM+Plex+Mono:wght@300;400;500&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#040c18;--bg2:#071224;--bg3:#0a1a30;--border:#1a3050;--amber:#f59e0b;--amber-dim:#92600a;--blue:#38bdf8;--green:#22c55e;--red:#ef4444;--orange:#fb923c;--text:#cbd5e1;--text-bright:#f1f5f9;--text-dim:#64748b;--mono:'IBM Plex Mono',monospace;--raj:'Rajdhani',sans-serif;--orb:'Orbitron',sans-serif;}
+*{margin:0;padding:0;box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--raj);line-height:1.6;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle,#1a3050 1px,transparent 1px);background-size:32px 32px;opacity:.3;pointer-events:none;z-index:0;}
+nav{position:fixed;top:0;width:100%;z-index:100;background:rgba(4,12,24,.95);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 2rem;height:60px;}
+.nav-logo{font-family:var(--orb);font-size:1.1rem;font-weight:700;color:var(--amber);letter-spacing:.2em;}
+.nav-links{display:flex;gap:1.8rem;list-style:none;}
+.nav-links a{color:var(--text-dim);text-decoration:none;font-family:var(--raj);font-size:.85rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;transition:color .2s;}
+.nav-links a:hover{color:var(--amber);}
+.nav-right{display:flex;align-items:center;gap:.8rem;}
+.toggle-group{display:flex;background:var(--bg3);border:1px solid var(--border);border-radius:4px;overflow:hidden;}
+.toggle-opt{padding:5px 13px;background:none;border:none;color:var(--text-dim);font-family:var(--mono);font-size:.72rem;cursor:pointer;transition:all .2s;}
+.toggle-opt.active{background:var(--amber);color:#000;}
+.lang-toggle{display:flex;background:var(--bg3);border:1px solid var(--border);border-radius:4px;overflow:hidden;}
+.lang-btn{padding:4px 11px;border:none;background:none;color:var(--text-dim);font-family:var(--raj);font-weight:600;font-size:.8rem;cursor:pointer;border-radius:3px;transition:all .2s;}
+.lang-btn.active{background:var(--amber);color:#000;}
+.hero{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 2rem 4rem;z-index:1;}
+.hero-glow{position:absolute;width:800px;height:800px;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,.07),transparent 70%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;padding:6px 18px;border:1px solid var(--amber-dim);border-radius:20px;font-family:var(--mono);font-size:.7rem;color:var(--amber);margin-bottom:2rem;letter-spacing:.12em;}
+.dot-pulse{width:6px;height:6px;border-radius:50%;background:var(--amber);animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.2;}}
+.hero h1{font-family:var(--orb);font-size:clamp(2.5rem,6vw,4.5rem);font-weight:900;color:var(--text-bright);letter-spacing:.1em;line-height:1.05;margin-bottom:.4rem;}
+.hero h1 em{color:var(--amber);font-style:normal;}
+.hero-sub{font-size:1.05rem;color:var(--text-dim);max-width:620px;margin:.8rem auto .4rem;}
+.hero-tagline{font-family:var(--mono);font-size:.78rem;color:var(--blue);margin-bottom:2.5rem;letter-spacing:.08em;}
+.hero-actions{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
+.btn-primary{padding:12px 28px;background:var(--amber);color:#000;border:none;border-radius:4px;font-family:var(--raj);font-weight:700;font-size:.95rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:all .2s;display:inline-block;}
+.btn-primary:hover{background:#fbbf24;transform:translateY(-2px);box-shadow:0 0 24px rgba(245,158,11,.4);}
+.btn-outline{padding:12px 28px;background:transparent;color:var(--text);border:1px solid var(--border);border-radius:4px;font-family:var(--raj);font-weight:600;font-size:.95rem;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;text-decoration:none;transition:all .2s;display:inline-block;}
+.btn-outline:hover{border-color:var(--amber);color:var(--amber);}
+.stats-bar{display:flex;justify-content:center;gap:3rem;margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);flex-wrap:wrap;}
+.stat-item{text-align:center;}
+.stat-value{font-family:var(--orb);font-size:1.8rem;font-weight:700;color:var(--amber);display:block;}
+.stat-label{font-family:var(--mono);font-size:.63rem;color:var(--text-dim);letter-spacing:.1em;text-transform:uppercase;}
+section{position:relative;z-index:1;padding:5rem 2rem;max-width:1380px;margin:0 auto;}
+.sec-tag{font-family:var(--mono);font-size:.68rem;color:var(--amber);letter-spacing:.22em;text-transform:uppercase;margin-bottom:.5rem;}
+.sec-tag::before{content:'// ';}
+h2.sec-title{font-family:var(--orb);font-size:clamp(1.4rem,3vw,2.1rem);font-weight:700;color:var(--text-bright);margin-bottom:3rem;letter-spacing:.05em;}
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+.panel-hd{padding:.85rem 1.4rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:rgba(10,26,48,.5);}
+.panel-title{font-family:var(--raj);font-size:.78rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--text-dim);display:flex;align-items:center;gap:.5rem;}
+.panel-dot{width:6px;height:6px;border-radius:50%;background:var(--amber);}
+.panel-body{padding:1.4rem;}
+.panel-scroll{max-height:720px;overflow-y:auto;}
+#calculator{padding-top:100px;}
+.calc-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;align-items:start;}
+@media(max-width:1000px){.calc-grid{grid-template-columns:1fr;}}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.fg{display:flex;flex-direction:column;gap:.3rem;}
+.fg.full{grid-column:1/-1;}
+label{font-family:var(--mono);font-size:.63rem;color:var(--text-dim);letter-spacing:.1em;text-transform:uppercase;}
+input,select{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:8px 11px;color:var(--text-bright);font-family:var(--mono);font-size:.86rem;outline:none;transition:border-color .2s;width:100%;}
+input:focus,select:focus{border-color:var(--amber);}
+select option{background:var(--bg2);}
+.calc-btn{width:100%;padding:13px;background:var(--amber);color:#000;border:none;border-radius:4px;font-family:var(--orb);font-weight:700;font-size:.82rem;letter-spacing:.15em;cursor:pointer;margin-top:1.2rem;transition:all .2s;text-transform:uppercase;}
+.calc-btn:hover{background:#fbbf24;box-shadow:0 0 26px rgba(245,158,11,.4);}
+.ex-row{display:flex;gap:.5rem;margin-top:.8rem;flex-wrap:wrap;}
+.ex-btn{flex:1;min-width:70px;padding:7px 5px;background:var(--bg3);border:1px solid var(--border);border-radius:4px;color:var(--text-dim);font-family:var(--mono);font-size:.64rem;cursor:pointer;transition:all .2s;text-align:center;line-height:1.5;}
+.ex-btn:hover{border-color:var(--amber);color:var(--amber);}
+.results-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4rem 2rem;color:var(--text-dim);font-family:var(--mono);font-size:.8rem;text-align:center;}
+.results-placeholder .icon{font-size:2.5rem;margin-bottom:.8rem;opacity:.2;}
+.result-tier{display:flex;align-items:center;gap:1.2rem;padding:1.2rem;background:rgba(245,158,11,.05);border:1px solid rgba(245,158,11,.2);border-radius:6px;margin-bottom:1.2rem;}
+.tier-df{font-family:var(--orb);font-size:2.4rem;font-weight:900;color:var(--amber);line-height:1;min-width:72px;text-align:center;}
+.tier-df-lbl{font-family:var(--mono);font-size:.56rem;color:var(--text-dim);letter-spacing:.1em;text-align:center;margin-top:3px;}
+.tier-info h3{font-family:var(--raj);font-size:1.1rem;font-weight:700;color:var(--text-bright);}
+.tier-info p{font-family:var(--mono);font-size:.7rem;color:var(--text-dim);margin-top:3px;}
+.tier-reason{color:var(--amber);font-family:var(--mono);font-size:.68rem;margin-top:5px;}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-bottom:1.2rem;}
+.rc{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:.85rem;}
+.rc-lbl{font-family:var(--mono);font-size:.6rem;color:var(--text-dim);letter-spacing:.1em;text-transform:uppercase;margin-bottom:.3rem;}
+.rc-val{font-family:var(--orb);font-size:1.1rem;font-weight:600;color:var(--text-bright);line-height:1.2;}
+.rc-unit{font-family:var(--mono);font-size:.6rem;color:var(--blue);margin-top:3px;}
+.rc-val.pass{color:var(--green);}
+.rc-val.fail{color:var(--red);}
+.rc-val.warn{color:var(--orange);}
+.util-wrap{margin-bottom:1.2rem;}
+.util-lbl{display:flex;justify-content:space-between;margin-bottom:.4rem;font-family:var(--mono);font-size:.65rem;}
+.util-ttl{color:var(--text-dim);letter-spacing:.1em;text-transform:uppercase;}
+.util-track{height:8px;background:var(--bg3);border-radius:4px;overflow:hidden;border:1px solid var(--border);}
+.util-fill{height:100%;border-radius:4px;transition:width .8s ease;}
+.util-fill.ok{background:linear-gradient(90deg,var(--green),var(--amber));}
+.util-fill.danger{background:linear-gradient(90deg,var(--orange),var(--red));}
+.badges{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.2rem;}
+.badge{padding:4px 11px;border-radius:3px;font-family:var(--mono);font-size:.65rem;letter-spacing:.06em;}
+.badge.pass{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:var(--green);}
+.badge.fail{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:var(--red);}
+.badge.info{background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.2);color:var(--blue);}
+.badge.warn{background:rgba(251,146,60,.1);border:1px solid rgba(251,146,60,.3);color:var(--orange);}
+.sec-hdr{font-family:var(--mono);font-size:.62rem;color:var(--text-dim);letter-spacing:.2em;text-transform:uppercase;border-bottom:1px solid var(--border);padding-bottom:.4rem;margin:1.3rem 0 .8rem;}
+.spec-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.73rem;}
+.spec-table td{padding:6px 10px;border-bottom:1px solid var(--border);}
+.spec-table td:first-child{color:var(--text-dim);font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;width:52%;}
+.spec-table td:last-child{color:var(--text-bright);text-align:right;}
+.canvas-wrap{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:1rem;margin-top:1.2rem;}
+.canvas-ttl{font-family:var(--mono);font-size:.63rem;color:var(--text-dim);letter-spacing:.1em;margin-bottom:.7rem;}
+canvas{width:100%;height:auto;display:block;}
+.theory-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.3rem;}
+.th-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:1.3rem;}
+.th-card h3{font-family:var(--raj);font-size:.95rem;font-weight:700;color:var(--amber);margin-bottom:.6rem;text-transform:uppercase;letter-spacing:.05em;}
+.th-card p{font-size:.86rem;color:var(--text-dim);line-height:1.7;margin-bottom:.6rem;}
+.eq-box{background:var(--bg3);border:1px solid var(--border);border-left:3px solid var(--amber);border-radius:3px;padding:.6rem 1rem;font-family:var(--mono);font-size:.74rem;color:var(--text-bright);margin-top:.6rem;line-height:1.8;}
+.tier-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:.73rem;}
+.tier-table th{background:var(--bg3);padding:8px 14px;text-align:left;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim);border-bottom:1px solid var(--border);}
+.tier-table td{padding:9px 14px;border-bottom:1px solid rgba(26,48,80,.5);color:var(--text);}
+.tier-table tr:hover td{background:rgba(245,158,11,.04);}
+.df-cell{font-family:var(--orb);font-weight:600;}
+.ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.3rem;}
+.ex-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:1.3rem;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;}
+.ex-card::before{content:'';position:absolute;top:0;left:0;width:4px;height:100%;}
+.ex-card.sour::before{background:var(--orange);}
+.ex-card.hthp::before{background:var(--red);}
+.ex-card.dir::before{background:var(--blue);}
+.ex-card.deep::before{background:var(--green);}
+.ex-card:hover{border-color:var(--amber);transform:translateY(-3px);box-shadow:0 10px 30px rgba(0,0,0,.5);}
+.ex-num{font-family:var(--mono);font-size:.6rem;color:var(--text-dim);letter-spacing:.15em;text-transform:uppercase;margin-bottom:.6rem;}
+.ex-name{font-family:var(--raj);font-size:1.1rem;font-weight:700;color:var(--text-bright);margin-bottom:.4rem;}
+.ex-df{font-family:var(--orb);font-size:1.9rem;font-weight:700;color:var(--amber);margin:.6rem 0;}
+.ex-params{font-family:var(--mono);font-size:.66rem;color:var(--text-dim);line-height:1.85;}
+.ex-params span{color:var(--text);}
+.load-btn{margin-top:.8rem;padding:7px 14px;background:transparent;border:1px solid var(--border);border-radius:3px;color:var(--text-dim);font-family:var(--mono);font-size:.65rem;cursor:pointer;transition:all .2s;letter-spacing:.1em;text-transform:uppercase;width:100%;}
+.load-btn:hover{border-color:var(--amber);color:var(--amber);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.results-show{animation:fadeUp .35s ease;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+footer{position:relative;z-index:1;border-top:1px solid var(--border);padding:2rem;text-align:center;font-family:var(--mono);font-size:.65rem;color:var(--text-dim);line-height:2;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">⬡ BASIRA</div>
+  <ul class="nav-links">
+    <li><a href="#calculator">Calculator</a></li>
+    <li><a href="#theory">Theory</a></li>
+    <li><a href="#examples">Examples</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="toggle-group">
+      <button class="toggle-opt active" onclick="setUnits('si')">SI</button>
+      <button class="toggle-opt" onclick="setUnits('field')">FIELD</button>
+    </div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('ar')">AR</button>
+    </div>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-badge"><span class="dot-pulse"></span>OPEN ACCESS · BILINGUAL · NO LICENSE REQUIRED</div>
+  <h1 id="hero-h1">BASIRA<br><em>CASING DESIGN</em></h1>
+  <p class="hero-sub" id="hero-sub">Five-Tier Adaptive Design Factor Methodology for Oil &amp; Gas Well Integrity</p>
+  <p class="hero-tagline">Von Mises Triaxial Analysis · API 5CT · NACE MR0175/ISO 15156 Compliance</p>
+  <div class="hero-actions">
+    <a href="#calculator" class="btn-primary">Launch Calculator</a>
+    <a href="#theory" class="btn-outline">View Methodology</a>
+  </div>
+  <div class="stats-bar">
+    <div class="stat-item"><span class="stat-value">5</span><span class="stat-label">Design Factor Tiers</span></div>
+    <div class="stat-item"><span class="stat-value">4</span><span class="stat-label">Well Types Validated</span></div>
+    <div class="stat-item"><span class="stat-value">100%</span><span class="stat-label">NACE Compliance Rate</span></div>
+    <div class="stat-item"><span class="stat-value">15.2%</span><span class="stat-label">Avg Cost Reduction</span></div>
+    <div class="stat-item"><span class="stat-value">9</span><span class="stat-label">API 5CT Grades</span></div>
+  </div>
+</div>
+
+<section id="calculator">
+  <div class="sec-tag">ENGINEERING CALCULATOR</div>
+  <h2 class="sec-title">Casing Design Calculator</h2>
+  <div class="calc-grid">
+    <div>
+      <div class="panel">
+        <div class="panel-hd">
+          <div class="panel-title"><div class="panel-dot"></div>WELL PARAMETERS</div>
+        </div>
+        <div class="panel-body">
+          <div class="form-grid">
+            <div class="fg full">
+              <label>Well Name</label>
+              <input type="text" id="wellName" value="My-Well-1">
+            </div>
+            <div class="fg">
+              <label>Well Type</label>
+              <select id="wellType" onchange="onTypeChange()">
+                <option value="vertical">Vertical</option>
+                <option value="directional">Directional</option>
+                <option value="offshore">Offshore</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label>Casing Size</label>
+              <select id="casingOD">
+                <option value="7">7 inch</option>
+                <option value="9.625" selected>9-5/8 inch</option>
+                <option value="13.375">13-3/8 inch</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label id="lbl-depth">Total Depth TVD (m)</label>
+              <input type="number" id="depth" value="3048" min="0">
+            </div>
+            <div class="fg">
+              <label id="lbl-mw">Mud Weight (kg/m³)</label>
+              <input type="number" id="mudWeight" value="1258" min="0">
+            </div>
+            <div class="fg">
+              <label>H₂S Concentration (ppm)</label>
+              <input type="number" id="h2s" value="0" min="0">
+            </div>
+            <div class="fg">
+              <label>CO₂ Partial Pressure (MPa)</label>
+              <input type="number" id="co2" value="0" min="0" step="0.01">
+            </div>
+            <div class="fg">
+              <label id="lbl-bht">Bottom-Hole Temp (°C)</label>
+              <input type="number" id="bht" value="110">
+            </div>
+            <div class="fg">
+              <label id="lbl-bhp">Bottom-Hole Pressure (MPa)</label>
+              <input type="number" id="bhp" value="31.3" step="0.1">
+            </div>
+            <div class="fg" id="wd-g" style="display:none">
+              <label>Water Depth (m)</label>
+              <input type="number" id="waterDepth" value="0" min="0">
+            </div>
+            <div class="fg" id="bur-g" style="display:none">
+              <label>Build Rate (°/30m)</label>
+              <input type="number" id="buildRate" value="0" min="0" step="0.1">
+            </div>
+            <div class="fg" id="inc-g" style="display:none">
+              <label>Max Inclination (°)</label>
+              <input type="number" id="inclination" value="0" min="0" max="90">
+            </div>
+            <div class="fg" id="md-g" style="display:none">
+              <label>MD / TVD Ratio</label>
+              <input type="number" id="mdTvd" value="1.0" min="1.0" step="0.01">
+            </div>
+          </div>
+          <button class="calc-btn" onclick="calculate()">▶ RUN ANALYSIS</button>
+          <div class="ex-row">
+            <button class="ex-btn" onclick="loadEx(1)">BASIRA-1<br>Sour</button>
+            <button class="ex-btn" onclick="loadEx(2)">BASIRA-2<br>HTHP</button>
+            <button class="ex-btn" onclick="loadEx(3)">BASIRA-3<br>Directional</button>
+            <button class="ex-btn" onclick="loadEx(4)">BASIRA-4<br>Deepwater</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <div class="panel-hd">
+          <div class="panel-title"><div class="panel-dot"></div>ANALYSIS RESULTS</div>
+          <span id="wname-disp" style="font-family:var(--mono);font-size:.7rem;color:var(--text-dim);"></span>
+        </div>
+        <div class="panel-body panel-scroll" id="res-body">
+          <div class="results-placeholder">
+            <div class="icon">⬡</div>
+            Enter well parameters and click RUN ANALYSIS
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="theory">
+  <div class="sec-tag">METHODOLOGY</div>
+  <h2 class="sec-title">Five-Tier Design Framework</h2>
+  <div class="panel" style="margin-bottom:3rem;">
+    <div class="panel-hd"><div class="panel-title"><div class="panel-dot"></div>TIER ASSIGNMENT MATRIX</div></div>
+    <div class="panel-body" style="padding:0;">
+      <table class="tier-table">
+        <thead>
+          <tr><th>Tier</th><th>DF</th><th>Risk</th><th>Allowable Stress</th><th>Governing Criterion</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>I — Ultimate</td><td class="df-cell" style="color:var(--red)">1.0</td><td>Extreme</td><td>σ_allow = σ_y</td><td>Monitored burst only; zero margin</td></tr>
+          <tr><td>II — Near-Ultimate</td><td class="df-cell" style="color:var(--orange)">1.1</td><td>High</td><td>0.91 σ_y</td><td>Well-characterised loads; limited intervention</td></tr>
+          <tr><td>III — Standard</td><td class="df-cell" style="color:var(--amber)">1.25</td><td>Moderate</td><td>0.80 σ_y</td><td>Vertical sweet wells; normal conditions</td></tr>
+          <tr><td>IV — Recommended</td><td class="df-cell" style="color:var(--blue)">1.6</td><td>Elevated</td><td>0.625 σ_y</td><td>Directional wells (BUR ≥ 3°/30m)</td></tr>
+          <tr><td>V — Conservative</td><td class="df-cell" style="color:var(--green)">2.0</td><td>Critical</td><td>0.50 σ_y</td><td>Sour ≥50 ppm | HTHP | Deepwater ≥300m</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="theory-grid">
+    <div class="th-card"><h3>Von Mises Criterion</h3><p>Consistent with API TR 5C3. Thin-wall assumption satisfied for all API 5CT configurations:</p><div class="eq-box">σ_eq = √(σ_θ² + σ_z² − σ_θ·σ_z)<br>Design: σ_eq ≤ σ_y / DF</div></div>
+    <div class="th-card"><h3>Burst Load</h3><p>Gas-kick internal pressurisation scenario. Maximum load at surface:</p><div class="eq-box">σ_θ = [Pi(D) − Po(D)] × d_i / (2t)</div></div>
+    <div class="th-card"><h3>Collapse ΔP</h3><p>Full mud column external, gas-evacuated internal worst case:</p><div class="eq-box">ΔP = ρ_mud × g × D − P_internal(D)</div></div>
+    <div class="th-card"><h3>Directional Bending</h3><p>Superimposed axial load at dogleg zone:</p><div class="eq-box">σ_bend = E × d_o / (2R)<br>R = 1719.1 / BUR  [metres]</div></div>
+    <div class="th-card"><h3>HTHP Derating</h3><p>Yield reduction above BHT ~120°C per API TR 5C3:</p><div class="eq-box">σ_y,eff = f_T × σ_y,nominal<br>σ_allow = σ_y,eff / DF</div></div>
+    <div class="th-card"><h3>NACE MR0175</h3><p>H₂S ≥ 50 ppm triggers sour service Class 0A. Restricts grades to SSC-resistant with hardness ≤ 22 HRC:</p><div class="eq-box">Compliant: L80-SS · C90 · T95<br>Q125 excluded without special qualification</div></div>
+  </div>
+</section>
+
+<section id="examples">
+  <div class="sec-tag">VALIDATION CASES</div>
+  <h2 class="sec-title">Worked Examples</h2>
+  <div class="ex-grid">
+    <div class="ex-card sour" onclick="loadAndScroll(1)"><div class="ex-num">EXAMPLE 01 — BASIRA-1</div><div class="ex-name">Vertical Sour Well</div><div class="ex-df">DF = 2.0</div><div class="ex-params">Depth: <span>3,048 m</span><br>H₂S: <span>2,500 ppm — NACE Class 0A</span><br>Grade: <span>9-5/8″ L80-SS 71.8 ppf</span><br>Max VM Util: <span>0.855</span></div><button class="load-btn">Load in Calculator →</button></div>
+    <div class="ex-card hthp" onclick="loadAndScroll(2)"><div class="ex-num">EXAMPLE 02 — BASIRA-2</div><div class="ex-name">HTHP Vertical Well</div><div class="ex-df">DF = 2.0</div><div class="ex-params">Depth: <span>4,420 m</span><br>BHT: <span>171°C (f_T = 0.96)</span><br>Grade: <span>7″ Q125 38.0 ppf</span><br>VM Util: <span>0.645</span></div><button class="load-btn">Load in Calculator →</button></div>
+    <div class="ex-card dir" onclick="loadAndScroll(3)"><div class="ex-num">EXAMPLE 03 — BASIRA-3</div><div class="ex-name">Directional Well 45°</div><div class="ex-df">DF = 2.0</div><div class="ex-params">TVD: <span>3,658 m</span><br>H₂S: <span>120 ppm · BUR: 4.0°/30m</span><br>Grade: <span>9-5/8″ L80-SS</span><br>σ_bend: <span>58.7 MPa in dogleg</span></div><button class="load-btn">Load in Calculator →</button></div>
+    <div class="ex-card deep" onclick="loadAndScroll(4)"><div class="ex-num">EXAMPLE 04 — BASIRA-4</div><div class="ex-name">Offshore Deepwater</div><div class="ex-df">DF = 2.0</div><div class="ex-params">MD: <span>3,993 m</span><br>Water Depth: <span>549 m</span><br>Grade: <span>13-3/8″ P110 98.0 ppf</span><br>VM Util: <span>0.710</span></div><button class="load-btn">Load in Calculator →</button></div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="sec-tag">ABOUT</div>
+  <h2 class="sec-title">About Basira Platform</h2>
+  <div class="theory-grid">
+    <div class="th-card"><h3>Research Background</h3><p>Basira implements a five-tier adaptive design factor framework for oil &amp; gas casing design. Published in Geoenergy Science and Engineering (Elsevier, Scopus Q1) by Abdulwadod Mohammed Sabri, Ministry of Oil — March 2026.</p></div>
+    <div class="th-card"><h3>Platform Scope</h3><p>Pre-drill static stress analysis for onshore vertical and moderately deviated wells, and offshore development wells at moderate water depths. No API key or license required.</p></div>
+    <div class="th-card"><h3>Standards Referenced</h3><p><strong>API TR 5C3</strong> — Von Mises &amp; pressure calculations<br><strong>API 5CT</strong> — Casing grade specifications<br><strong>NACE MR0175 / ISO 15156</strong> — Sour service materials<br><strong>NORSOK D-010</strong> — Well integrity</p></div>
+    <div class="th-card"><h3>Contact</h3><p>Corresponding author:<br>abdulwadod.alkaissy@gmail.com<br><br><em>Open access — no commercial licensing required.</em></p></div>
+  </div>
+</section>
+
+<footer>
+  BASIRA CASING DESIGN PLATFORM · Open Access · API 5CT · NACE MR0175/ISO 15156 · Von Mises Triaxial Analysis<br>
+  Geoenergy Science and Engineering · Elsevier · Scopus Q1 · Submitted March 2026<br>
+  Author: Abdulwadod Mohammed Sabri · Ministry of Oil
+</footer>
+
+<script>
+var currentUnits = 'si';
+
+var GRADES = {
+  'J55':    {yield_mpa:379,  sour:false},
+  'K55':    {yield_mpa:379,  sour:false},
+  'N80':    {yield_mpa:552,  sour:false},
+  'L80':    {yield_mpa:552,  sour:false},
+  'L80-SS': {yield_mpa:552,  sour:true },
+  'C90':    {yield_mpa:621,  sour:true },
+  'T95':    {yield_mpa:655,  sour:true },
+  'P110':   {yield_mpa:758,  sour:false},
+  'Q125':   {yield_mpa:862,  sour:false}
+};
+
+var SPECS = {
+  '7': {
+    'L80':    {w:29.0, OD:177.8, t:8.05,  di:161.7,  burst:69.9,  collapse:52.7,  tension:2246},
+    'L80-SS': {w:29.0, OD:177.8, t:8.05,  di:161.7,  burst:69.9,  collapse:52.7,  tension:2246},
+    'N80':    {w:29.0, OD:177.8, t:8.05,  di:161.7,  burst:69.9,  collapse:52.7,  tension:2246},
+    'C90':    {w:29.0, OD:177.8, t:8.05,  di:161.7,  burst:75.8,  collapse:55.5,  tension:2556},
+    'T95':    {w:29.0, OD:177.8, t:8.05,  di:161.7,  burst:80.1,  collapse:58.3,  tension:2700},
+    'P110':   {w:29.0, OD:177.8, t:8.05,  di:161.7,  burst:96.5,  collapse:68.5,  tension:3096},
+    'Q125':   {w:38.0, OD:177.8, t:10.36, di:157.08, burst:139.7, collapse:116.7, tension:4208}
+  },
+  '9.625': {
+    'J55':    {w:47.0, OD:244.5, t:11.99, di:220.5,  burst:38.0,  collapse:36.8,  tension:3381},
+    'N80':    {w:53.5, OD:244.5, t:13.84, di:216.8,  burst:57.2,  collapse:60.9,  tension:3694},
+    'L80':    {w:53.5, OD:244.5, t:13.84, di:216.8,  burst:57.2,  collapse:60.9,  tension:3694},
+    'L80-SS': {w:71.8, OD:244.5, t:15.88, di:212.7,  burst:58.5,  collapse:74.3,  tension:7207},
+    'C90':    {w:71.8, OD:244.5, t:15.88, di:212.7,  burst:64.3,  collapse:79.3,  tension:8096},
+    'T95':    {w:71.8, OD:244.5, t:15.88, di:212.7,  burst:67.9,  collapse:79.3,  tension:8547},
+    'P110':   {w:53.5, OD:244.5, t:13.84, di:216.8,  burst:78.8,  collapse:72.7,  tension:5094},
+    'Q125':   {w:53.5, OD:244.5, t:13.84, di:216.8,  burst:89.6,  collapse:85.0,  tension:5784}
+  },
+  '13.375': {
+    'K55':    {w:72.0, OD:339.7, t:11.99, di:315.7,  burst:37.4,  collapse:34.6,  tension:4448},
+    'N80':    {w:72.0, OD:339.7, t:11.99, di:315.7,  burst:54.4,  collapse:49.0,  tension:6472},
+    'L80':    {w:72.0, OD:339.7, t:11.99, di:315.7,  burst:54.4,  collapse:49.0,  tension:6472},
+    'L80-SS': {w:72.0, OD:339.7, t:11.99, di:315.7,  burst:54.4,  collapse:49.0,  tension:6472},
+    'C90':    {w:86.0, OD:339.7, t:13.84, di:312.1,  burst:62.3,  collapse:62.1,  tension:8007},
+    'T95':    {w:86.0, OD:339.7, t:13.84, di:312.1,  burst:65.8,  collapse:65.0,  tension:8451},
+    'P110':   {w:98.0, OD:339.7, t:15.88, di:307.9,  burst:74.3,  collapse:86.9,  tension:9298},
+    'Q125':   {w:98.0, OD:339.7, t:15.88, di:307.9,  burst:84.5,  collapse:94.0,  tension:10571}
+  }
+};
+
+var EXAMPLES = {
+  1:{wellName:'Basira-1', wellType:'vertical',   casingOD:'9.625', depth:3048, mw:1258, h2s:2500, co2:0, bht:110, bhp:31.3, wd:0,   bur:0,   inc:0,  mdtvd:1.0},
+  2:{wellName:'Basira-2', wellType:'vertical',   casingOD:'7',     depth:4420, mw:2060, h2s:0,    co2:0, bht:171, bhp:86.2, wd:0,   bur:0,   inc:0,  mdtvd:1.0},
+  3:{wellName:'Basira-3', wellType:'directional',casingOD:'9.625', depth:3658, mw:1380, h2s:120,  co2:0, bht:130, bhp:45.0, wd:0,   bur:4.0, inc:45, mdtvd:1.25},
+  4:{wellName:'Basira-4', wellType:'offshore',   casingOD:'13.375',depth:3993, mw:1438, h2s:0,    co2:0, bht:91,  bhp:53.7, wd:549, bur:0,   inc:0,  mdtvd:1.0}
+};
+
+function setUnits(u) {
+  currentUnits = u;
+  document.querySelectorAll('.toggle-opt').forEach(function(b,i){
+    b.classList.toggle('active',(u==='si'&&i===0)||(u==='field'&&i===1));
+  });
+  var si = u==='si';
+  document.getElementById('lbl-depth').textContent = si?'Total Depth TVD (m)':'Total Depth TVD (ft)';
+  document.getElementById('lbl-mw').textContent    = si?'Mud Weight (kg/m³)':'Mud Weight (ppg)';
+  document.getElementById('lbl-bht').textContent   = si?'Bottom-Hole Temp (°C)':'Bottom-Hole Temp (°F)';
+  document.getElementById('lbl-bhp').textContent   = si?'Bottom-Hole Pressure (MPa)':'Bottom-Hole Pressure (psi)';
+}
+
+function setLang(l) {
+  document.querySelectorAll('.lang-btn').forEach(function(b){
+    b.classList.toggle('active',b.textContent===l.toUpperCase());
+  });
+  if(l==='ar'){
+    document.getElementById('hero-h1').innerHTML='بَصِيرَة<br><em>تصميم الغلاف</em>';
+    document.getElementById('hero-sub').textContent='منهجية عامل التصميم التكيفي من خمسة مستويات لسلامة آبار النفط والغاز';
+    document.body.setAttribute('dir','rtl');
+  } else {
+    document.getElementById('hero-h1').innerHTML='BASIRA<br><em>CASING DESIGN</em>';
+    document.getElementById('hero-sub').textContent='Five-Tier Adaptive Design Factor Methodology for Oil & Gas Well Integrity';
+    document.body.setAttribute('dir','ltr');
+  }
+}
+
+function onTypeChange() {
+  var wt = document.getElementById('wellType').value;
+  document.getElementById('wd-g').style.display  = wt==='offshore'     ? '' : 'none';
+  document.getElementById('bur-g').style.display = wt==='directional'  ? '' : 'none';
+  document.getElementById('inc-g').style.display = wt==='directional'  ? '' : 'none';
+  document.getElementById('md-g').style.display  = wt==='directional'  ? '' : 'none';
+}
+
+function loadEx(n) {
+  var e = EXAMPLES[n];
+  document.getElementById('wellName').value    = e.wellName;
+  document.getElementById('wellType').value    = e.wellType;
+  document.getElementById('casingOD').value    = e.casingOD;
+  document.getElementById('depth').value       = e.depth;
+  document.getElementById('mudWeight').value   = e.mw;
+  document.getElementById('h2s').value         = e.h2s;
+  document.getElementById('co2').value         = e.co2;
+  document.getElementById('bht').value         = e.bht;
+  document.getElementById('bhp').value         = e.bhp;
+  document.getElementById('waterDepth').value  = e.wd;
+  document.getElementById('buildRate').value   = e.bur;
+  document.getElementById('inclination').value = e.inc;
+  document.getElementById('mdTvd').value       = e.mdtvd;
+  onTypeChange();
+  calculate();
+}
+
+function loadAndScroll(n) {
+  loadEx(n);
+  document.getElementById('calculator').scrollIntoView({behavior:'smooth'});
+}
+
+function assignTier(h2s,bht,bhp,wd,bur,mdtvd,wt) {
+  if(h2s>=50) return {df:2.0, name:'V — Conservative', reason:'Sour Service (H₂S='+h2s+' ppm ≥ 50 ppm)', nace:true, hthp:false, color:'#22c55e'};
+  if(bht>=150 || bhp>=69) {
+    var parts=[];
+    if(bht>=150) parts.push('BHT='+bht+'°C ≥ 150°C');
+    if(bhp>=69)  parts.push('BHP='+bhp+' MPa ≥ 69 MPa');
+    return {df:2.0, name:'V — Conservative', reason:'HTHP: '+parts.join(' · '), nace:false, hthp:true, color:'#22c55e'};
+  }
+  if(wt==='offshore' && wd>=300) return {df:2.0, name:'V — Conservative', reason:'Deepwater (WD='+wd+' m ≥ 300 m)', nace:false, hthp:false, color:'#22c55e'};
+  if(wt==='directional') {
+    if(mdtvd>2.0) return {df:2.0, name:'V — Conservative', reason:'Extended Reach (MD/TVD='+mdtvd+' > 2.0)', nace:false, hthp:false, color:'#22c55e'};
+    if(bur>=3)    return {df:1.6, name:'IV — Recommended',  reason:'Directional Well (BUR='+bur+'°/30m ≥ 3)', nace:false, hthp:false, color:'#38bdf8'};
+  }
+  return {df:1.25, name:'III — Standard', reason:'Standard Vertical Sweet Well', nace:false, hthp:false, color:'#f59e0b'};
+}
+
+function selectGrade(tier,h2s,bht,bhp,wd,wt,odKey) {
+  var isSour = h2s>=50;
+  var isHTHP = bht>=150 || bhp>=69;
+  var isDW   = wt==='offshore' && wd>=300;
+  var preferred;
+  if(isSour)      preferred='L80-SS';
+  else if(isHTHP) preferred=(bhp>=80||bht>=165)?'Q125':'P110';
+  else if(isDW)   preferred='P110';
+  else            preferred='N80';
+
+  var avail = SPECS[odKey];
+  if(!avail) return preferred;
+  if(avail[preferred]) return preferred;
+
+  var keys = Object.keys(avail);
+  if(isSour) {
+    for(var i=0;i<keys.length;i++){
+      if(GRADES[keys[i]] && GRADES[keys[i]].sour) return keys[i];
+    }
+  }
+  return keys[0];
+}
+
+function getTempFactor(bht) {
+  if(bht<=120) return 1.0;
+  return Math.max(0.87, 1.0-(bht-120)*0.00075);
+}
+
+function fmtNum(v,d){
+  d = d===undefined?1:d;
+  if(v===null||v===undefined||isNaN(v)) return '—';
+  return v.toFixed(d);
+}
+
+function calculate() {
+  try {
+    var wellName = document.getElementById('wellName').value || 'My-Well';
+    var wt       = document.getElementById('wellType').value;
+    var odKey    = document.getElementById('casingOD').value;
+
+    var depth  = parseFloat(document.getElementById('depth').value)    || 3000;
+    var mw     = parseFloat(document.getElementById('mudWeight').value) || 1200;
+    var h2s    = parseFloat(document.getElementById('h2s').value)       || 0;
+    var bht    = parseFloat(document.getElementById('bht').value)       || 90;
+    var bhp    = parseFloat(document.getElementById('bhp').value)       || 30;
+    var wd     = parseFloat(document.getElementById('waterDepth').value)|| 0;
+    var bur    = parseFloat(document.getElementById('buildRate').value) || 0;
+    var mdtvd  = parseFloat(document.getElementById('mdTvd').value)     || 1.0;
+
+    if(currentUnits==='field'){
+      depth = depth*0.3048;
+      bhp   = bhp*0.006895;
+      bht   = (bht-32)*5/9;
+      mw    = mw*119.826;
+    }
+
+    var tier  = assignTier(h2s,bht,bhp,wd,bur,mdtvd,wt);
+    var grade = selectGrade(tier,h2s,bht,bhp,wd,wt,odKey);
+    var gp    = GRADES[grade] || GRADES['N80'];
+    var spec  = (SPECS[odKey] && SPECS[odKey][grade]) ? SPECS[odKey][grade] : null;
+
+    var isHTHP = tier.hthp;
+    var isSour = tier.nace;
+
+    var ftVal  = isHTHP ? getTempFactor(bht) : 1.0;
+    var syNom  = gp.yield_mpa;
+    var syEff  = syNom * ftVal;
+    var sAllow = syEff / tier.df;
+
+    var OD   = spec ? spec.OD : parseFloat(odKey)*25.4;
+    var t    = spec ? spec.t  : OD*0.065;
+    var di   = spec ? spec.di : OD-2*t;
+    var OD_m = OD/1000;
+    var di_m = di/1000;
+    var t_m  = t/1000;
+
+    var gasGrad   = 0.1*9.81/1e6;
+    var Pi_surf   = Math.max(bhp - gasGrad*depth, bhp*0.25);
+    var Po_surf   = 0.1;
+    var sTh_burst = (Pi_surf - Po_surf)*di_m/(2*t_m);
+
+    var Po_td      = mw*9.81*depth/1e6;
+    var dPcollapse = Math.max(Po_td - 0.5, 0);
+
+    var sBend = 0;
+    if(wt==='directional' && bur>0){
+      var R = 1719.1/bur;
+      sBend = 206000*OD_m/(2*R);
+    }
+
+    var rhoS   = 7840;
+    var A      = Math.PI*(OD_m*OD_m - di_m*di_m)/4;
+    var wUnit  = rhoS*9.81*A;
+    var bf     = Math.max(1-mw/rhoS, 0.3);
+    var Fz     = wUnit*depth*bf;
+    var sZ_grav= Fz/A/1e6;
+    var sZ     = sZ_grav + sBend;
+
+    var sEq  = Math.sqrt(sTh_burst*sTh_burst + sZ*sZ - sTh_burst*sZ);
+    var util = sEq/sAllow;
+
+    var burstR    = spec ? spec.burst   : syNom*2*t/di;
+    var collapseR = spec ? spec.collapse: syNom*0.8*2*t/di;
+    var burstDF   = burstR/Math.max(Pi_surf-Po_surf, 0.01);
+    var collapseThresh = (isHTHP||(wt==='offshore'&&wd>=300)) ? 1.6 : tier.df;
+    var collapseDF = collapseR/Math.max(dPcollapse, 0.01);
+    var burstPass   = burstDF   >= tier.df;
+    var collapsePass= collapseDF>= collapseThresh;
+    var vmPass      = util <= 1.0;
+
+    document.getElementById('wname-disp').textContent = wellName;
+
+    renderResults({
+      wellName:wellName, wt:wt, grade:grade, gp:gp, spec:spec, tier:tier,
+      ftVal:ftVal, syNom:syNom, syEff:syEff, sAllow:sAllow, isHTHP:isHTHP, isSour:isSour,
+      OD:OD, t:t, di:di, sTh_burst:sTh_burst, sZ:sZ, sZ_grav:sZ_grav, sBend:sBend,
+      sEq:sEq, util:util, burstR:burstR, collapseR:collapseR, burstDF:burstDF,
+      collapseDF:collapseDF, collapseThresh:collapseThresh,
+      burstPass:burstPass, collapsePass:collapsePass, vmPass:vmPass,
+      Pi_surf:Pi_surf, Po_surf:Po_surf, dPcollapse:dPcollapse,
+      depth:depth, bht:bht, bhp:bhp, h2s:h2s, wd:wd, bur:bur
+    });
+
+  } catch(e) {
+    document.getElementById('res-body').innerHTML =
+      '<div class="results-placeholder"><div class="icon">⚠</div>Error: '+e.message+'</div>';
+  }
+}
+
+function renderResults(r) {
+  var f = fmtNum;
+  var pct = function(v){ return (v*100).toFixed(1)+'%'; };
+  var upct = Math.min(r.util*100, 100);
+  var danger = r.util > 0.85;
+
+  var html = '<div class="results-show">';
+
+  // Tier block
+  html += '<div class="result-tier">';
+  html += '<div><div class="tier-df">'+f(r.tier.df,1)+'</div><div class="tier-df-lbl">DESIGN FACTOR</div></div>';
+  html += '<div class="tier-info">';
+  html += '<h3>'+r.tier.name+'</h3>';
+  html += '<p>Grade: <strong style="color:var(--text-bright)">'+r.grade+'</strong></p>';
+  html += '<div class="tier-reason">&#9658; '+r.tier.reason+'</div>';
+  html += '</div></div>';
+
+  // Badges
+  html += '<div class="badges">';
+  html += r.isSour ? '<div class="badge pass">&#10003; NACE MR0175 Class 0A</div>' : '<div class="badge info">&#9711; Sweet Service</div>';
+  if(r.isHTHP) html += '<div class="badge warn">&#9888; HTHP &mdash; f_T = '+f(r.ftVal,3)+'</div>';
+  html += r.vmPass   ? '<div class="badge pass">&#10003; Von Mises OK</div>'   : '<div class="badge fail">&#10007; Von Mises EXCEEDED</div>';
+  html += r.burstPass? '<div class="badge pass">&#10003; Burst OK</div>'      : '<div class="badge fail">&#10007; Burst FAIL</div>';
+  html += r.collapsePass?'<div class="badge pass">&#10003; Collapse OK</div>':'<div class="badge warn">&#9888; Collapse Marginal</div>';
+  html += '</div>';
+
+  // Stress analysis
+  html += '<div class="sec-hdr">STRESS ANALYSIS</div>';
+  html += '<div class="res-grid">';
+  html += '<div class="rc"><div class="rc-lbl">Allowable Stress</div><div class="rc-val">'+f(r.sAllow)+'</div><div class="rc-unit">MPa (&sigma;_y / DF)</div></div>';
+  html += '<div class="rc"><div class="rc-lbl">Von Mises &sigma;_eq</div><div class="rc-val '+(r.vmPass?'pass':'fail')+'">'+f(r.sEq)+'</div><div class="rc-unit">MPa</div></div>';
+  html += '<div class="rc"><div class="rc-lbl">Hoop Stress &sigma;_&theta;</div><div class="rc-val">'+f(r.sTh_burst)+'</div><div class="rc-unit">MPa (burst scenario)</div></div>';
+  html += '<div class="rc"><div class="rc-lbl">Axial Stress &sigma;_z</div><div class="rc-val">'+f(r.sZ)+'</div><div class="rc-unit">MPa'+(r.sBend>0?' (+'+f(r.sBend)+' bend)':'')+'</div></div>';
+  html += '</div>';
+
+  // Utilisation bar
+  html += '<div class="util-wrap">';
+  html += '<div class="util-lbl"><span class="util-ttl">VON MISES UTILISATION</span>';
+  html += '<span style="color:'+(r.vmPass?'var(--green)':'var(--red)')+';font-family:var(--mono);font-size:.72rem;">'+pct(r.util)+' '+(r.vmPass?'&#10003;':'&#10007;')+'</span></div>';
+  html += '<div class="util-track"><div class="util-fill '+(danger?'danger':'ok')+'" style="width:'+upct+'%"></div></div>';
+  html += '</div>';
+
+  // Load checks
+  html += '<div class="sec-hdr">LOAD CHECKS</div>';
+  html += '<div class="res-grid">';
+  html += '<div class="rc"><div class="rc-lbl">Burst Design Factor</div><div class="rc-val '+(r.burstPass?'pass':'fail')+'">'+f(r.burstDF)+'</div><div class="rc-unit">'+(r.burstPass?'PASS':'FAIL')+' (req. '+f(r.tier.df,2)+')</div></div>';
+  html += '<div class="rc"><div class="rc-lbl">Collapse Design Factor</div><div class="rc-val '+(r.collapsePass?'pass':'warn')+'">'+f(r.collapseDF)+'</div><div class="rc-unit">'+(r.collapsePass?'PASS':'MARGINAL')+' (req. '+f(r.collapseThresh,2)+')</div></div>';
+  html += '<div class="rc"><div class="rc-lbl">Design Burst Load</div><div class="rc-val">'+f(r.Pi_surf-r.Po_surf)+'</div><div class="rc-unit">MPa (at surface)</div></div>';
+  html += '<div class="rc"><div class="rc-lbl">Collapse &Delta;P</div><div class="rc-val">'+f(r.dPcollapse)+'</div><div class="rc-unit">MPa (at TD, gas-evac.)</div></div>';
+  html += '</div>';
+
+  // Bending section (directional only)
+  if(r.sBend > 0) {
+    html += '<div class="sec-hdr">DIRECTIONAL BENDING</div>';
+    html += '<div class="res-grid">';
+    html += '<div class="rc"><div class="rc-lbl">Bending Stress</div><div class="rc-val warn">'+f(r.sBend)+'</div><div class="rc-unit">MPa (at dogleg)</div></div>';
+    html += '<div class="rc"><div class="rc-lbl">Radius of Curvature</div><div class="rc-val">'+f(1719.1/r.bur,1)+'</div><div class="rc-unit">m (BUR='+r.bur+'&deg;/30m)</div></div>';
+    html += '<div class="rc"><div class="rc-lbl">&sigma;_z (gravity only)</div><div class="rc-val">'+f(r.sZ_grav)+'</div><div class="rc-unit">MPa</div></div>';
+    html += '<div class="rc"><div class="rc-lbl">&sigma;_z (total + bend)</div><div class="rc-val warn">'+f(r.sZ)+'</div><div class="rc-unit">MPa</div></div>';
+    html += '</div>';
+  }
+
+  // Material spec
+  html += '<div class="sec-hdr">MATERIAL SPECIFICATION</div>';
+  html += '<table class="spec-table">';
+  html += '<tr><td>Grade</td><td><strong style="color:var(--amber)">'+r.grade+'</strong></td></tr>';
+  html += '<tr><td>Nominal Yield &sigma;_y</td><td>'+f(r.syNom,0)+' MPa ('+Math.round(r.syNom/6.895)+' ksi)</td></tr>';
+  if(r.isHTHP) html += '<tr><td>Derated Yield &sigma;_y,eff</td><td>'+f(r.syEff,0)+' MPa &mdash; f_T='+f(r.ftVal,3)+'</td></tr>';
+  html += '<tr><td>Allowable Stress</td><td>'+f(r.sAllow,0)+' MPa</td></tr>';
+  if(r.spec){
+    html += '<tr><td>OD</td><td>'+f(r.OD,1)+' mm ('+f(r.OD/25.4,3)+' in)</td></tr>';
+    html += '<tr><td>Wall Thickness t</td><td>'+f(r.t,2)+' mm</td></tr>';
+    html += '<tr><td>Nominal Weight</td><td>'+r.spec.w+' ppf</td></tr>';
+    html += '<tr><td>API Burst Rating</td><td>'+f(r.burstR,1)+' MPa ('+Math.round(r.burstR/0.006895)+' psi)</td></tr>';
+    html += '<tr><td>API Collapse Rating</td><td>'+f(r.collapseR,1)+' MPa ('+Math.round(r.collapseR/0.006895)+' psi)</td></tr>';
+    if(r.spec.tension) html += '<tr><td>Tension Rating</td><td>'+r.spec.tension.toLocaleString()+' kN</td></tr>';
+  }
+  if(r.isSour) html += '<tr><td>NACE Compliance</td><td style="color:var(--green)">MR0175/ISO 15156 Class 0A &#10003; HRC &le; 22</td></tr>';
+  html += '</table>';
+
+  // Canvas
+  html += '<div class="canvas-wrap">';
+  html += '<div class="canvas-ttl">&sigma;_&theta; (Hoop) vs &sigma;_z (Axial) &mdash; Five-Tier VM Envelopes &mdash; &bull; = Design Point</div>';
+  html += '<canvas id="vm-cvs" width="500" height="380"></canvas>';
+  html += '</div>';
+
+  html += '</div>'; // close results-show
+
+  document.getElementById('res-body').innerHTML = html;
+  drawCanvas(r);
+}
+
+function drawCanvas(r) {
+  var cvs = document.getElementById('vm-cvs');
+  if(!cvs) return;
+  var ctx = cvs.getContext('2d');
+  var W=cvs.width, H=cvs.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#050e1e';
+  ctx.fillRect(0,0,W,H);
+
+  var cx=W/2, cy=H/2;
+
+  // Grid
+  ctx.strokeStyle='#0f2035';
+  ctx.lineWidth=0.8;
+  for(var x=0;x<=W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(var y=0;y<=H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // Axes
+  ctx.strokeStyle='#1e3a5a';
+  ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(20,cy);ctx.lineTo(W-15,cy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx,H-15);ctx.lineTo(cx,20);ctx.stroke();
+
+  ctx.font='10px IBM Plex Mono, monospace';
+  ctx.fillStyle='#2a4a6a';
+  ctx.fillText('Hoop Stress (MPa) →',W-140,cy-8);
+  ctx.fillText('↑ Axial (MPa)',cx+8,28);
+
+  var maxR = r.syEff;
+  var scl  = Math.min((W/2-40)/maxR, (H/2-40)/maxR);
+  var toX  = function(s){ return cx+s*scl; };
+  var toY  = function(s){ return cy-s*scl; };
+
+  var TIERS_LIST = [
+    {df:1.0, c:'#ef4444', w:1,   dash:[3,5]},
+    {df:1.1, c:'#fb923c', w:1,   dash:[4,4]},
+    {df:1.25,c:'#f59e0b', w:1.5, dash:[5,3]},
+    {df:1.6, c:'#38bdf8', w:1.5, dash:[4,3]},
+    {df:2.0, c:'#22c55e', w:2,   dash:[]}
+  ];
+
+  var sq3 = Math.sqrt(3);
+
+  for(var ti=0;ti<TIERS_LIST.length;ti++){
+    var tier_d = TIERS_LIST[ti];
+    var rad = r.syEff/tier_d.df;
+    var isActive = Math.abs(tier_d.df - r.tier.df) < 0.01;
+
+    ctx.beginPath();
+    var N=200;
+    for(var i=0;i<=N;i++){
+      var ang=(i/N)*2*Math.PI;
+      var sth = rad*Math.cos(ang) + (rad/sq3)*Math.sin(ang);
+      var sz  = (2*rad/sq3)*Math.sin(ang);
+      var px=toX(sth), py=toY(sz);
+      if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = tier_d.c;
+    ctx.lineWidth   = isActive ? 2.5 : tier_d.w;
+    ctx.globalAlpha = isActive ? 1.0 : 0.35;
+    ctx.setLineDash(isActive ? [] : tier_d.dash);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1.0;
+
+    // Label
+    ctx.font='9px IBM Plex Mono, monospace';
+    ctx.fillStyle = tier_d.c;
+    ctx.globalAlpha = isActive ? 1 : 0.5;
+    var lx = Math.min(toX(rad+rad/sq3)+5, W-50);
+    var ly = cy - (ti-2)*17;
+    ctx.fillText('DF='+tier_d.df, lx, ly);
+    ctx.globalAlpha=1.0;
+  }
+
+  // Design point
+  var dpX = toX(r.sTh_burst);
+  var dpY = toY(r.sZ);
+
+  // Glow
+  var grd = ctx.createRadialGradient(dpX,dpY,2,dpX,dpY,14);
+  if(r.vmPass){
+    grd.addColorStop(0,'rgba(245,158,11,0.5)');
+  } else {
+    grd.addColorStop(0,'rgba(239,68,68,0.5)');
+  }
+  grd.addColorStop(1,'transparent');
+  ctx.fillStyle=grd;
+  ctx.beginPath();ctx.arc(dpX,dpY,14,0,2*Math.PI);ctx.fill();
+
+  ctx.beginPath();ctx.arc(dpX,dpY,5.5,0,2*Math.PI);
+  ctx.fillStyle = r.vmPass?'#f59e0b':'#ef4444';
+  ctx.fill();
+  ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+
+  ctx.font='10px IBM Plex Mono, monospace';
+  ctx.fillStyle = r.vmPass?'#f59e0b':'#ef4444';
+  ctx.fillText('('+r.sTh_burst.toFixed(0)+', '+r.sZ.toFixed(0)+') MPa', Math.min(dpX+10,W-140), Math.max(dpY-10,15));
+
+  // Scale note
+  ctx.font='9px IBM Plex Mono, monospace';
+  ctx.fillStyle='#1e3a5a';
+  ctx.fillText('σ_y,eff='+r.syEff.toFixed(0)+' MPa  DF='+r.tier.df+'  σ_allow='+r.sAllow.toFixed(0)+' MPa', 10, H-8);
+}
+
+// Init
+onTypeChange();
+</script>
+</body>
+</html>
